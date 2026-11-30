@@ -10,8 +10,9 @@ import type { GoogleResultItem, GoogleSearchResult, RawJob, SourceContext } from
 export const MAX_QUERIES_PER_RUN = 10;
 export const GOOGLE_GAP_MS = 8000;
 
-export function buildGoogleUrl(q: string): string {
-  return `https://www.google.com/search?${new URLSearchParams({ q, tbs: 'qdr:d', hl: 'en', gl: 'in', num: '20', pws: '0' })}`;
+/** `recent`: last 24 hours only (job discovery). Company research searches all time. */
+export function buildGoogleUrl(q: string, recent = true): string {
+  return `https://www.google.com/search?${new URLSearchParams({ q, ...(recent ? { tbs: 'qdr:d' } : {}), hl: 'en', gl: 'in', num: '20', pws: '0' })}`;
 }
 
 /**

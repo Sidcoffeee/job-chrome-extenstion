@@ -15,7 +15,9 @@ export type ToBackground =
   | { type: 'sync-content-scripts' }
   | { type: 'run-finished'; runId: number; newCount: number }
   | { type: 'captured'; posts: CapturedPost[]; jobs: RawJob[] }
-  | { type: 'google-search'; q: string }
+  | { type: 'google-search'; q: string; recent?: boolean }
+  // Company research (from the dashboard)
+  | { type: 'research-company'; name: string }
   // Form assistant
   | { type: 'fill-tab'; tabId: number }
   | { type: 'form-answer'; page: PageInfo; fields: FieldDescriptor[] }
@@ -34,7 +36,8 @@ export type ToOffscreen =
   | { target: 'offscreen'; type: 'run'; trigger: Run['trigger']; enabledSources: SourceId[] }
   | { target: 'offscreen'; type: 'ingest-captured'; posts: CapturedPost[]; jobs: RawJob[] }
   | { target: 'offscreen'; type: 'answer-form'; page: PageInfo; fields: FieldDescriptor[]; linkedJobId?: number }
-  | { target: 'offscreen'; type: 'email-from-post'; post: CapturedPost; recruiterName?: string };
+  | { target: 'offscreen'; type: 'email-from-post'; post: CapturedPost; recruiterName?: string }
+  | { target: 'offscreen'; type: 'research-company'; name: string };
 
 export type RunNowResponse = { ok: true; started: boolean; reason?: string } | { ok: false; error: string };
 export type CapturedResponse = ({ ok: true } & CaptureResult) | { ok: false; error: string };

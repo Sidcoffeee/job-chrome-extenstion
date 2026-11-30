@@ -30,7 +30,7 @@ export function fromBase64(b64: string): ArrayBuffer {
 
 /** Everything in the database, including the resume (base64), as one JSON-safe object. */
 export async function exportBackup(db: JobHunterDB): Promise<Backup> {
-  const [jobs, events, answers, runs, profile, files, settings, seen] = await Promise.all([
+  const [jobs, events, answers, runs, profile, files, settings, seen, research] = await Promise.all([
     db.jobs.toArray(),
     db.events.toArray(),
     db.answers.toArray(),
@@ -39,6 +39,7 @@ export async function exportBackup(db: JobHunterDB): Promise<Backup> {
     db.files.toArray(),
     db.settings.toArray(),
     db.seen.toArray(),
+    db.research.toArray(),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -52,6 +53,7 @@ export async function exportBackup(db: JobHunterDB): Promise<Backup> {
       profile,
       settings,
       seen,
+      research,
       files: files.map(({ data, ...rest }) => (data ? { ...rest, dataBase64: toBase64(data) } : rest)),
     },
   };
@@ -79,7 +81,7 @@ export async function importBackup(db: JobHunterDB, data: unknown): Promise<Reco
   const t = res.backup.tables;
   const files: StoredFile[] = (t.files ?? []).map(({ dataBase64, ...rest }) => (dataBase64 ? { ...rest, data: fromBase64(dataBase64) } : rest));
   const counts = {} as Record<TableName, number>;
-  await db.transaction('rw', [db.jobs, db.events, db.answers, db.runs, db.profile, db.files, db.settings, db.seen], async () => {
+  await db.transaction('rw', [db.jobs, db.events, db.answers, db.runs, db.profile, db.files, db.settings, db.seen, db.research], async () => {
     for (const name of TABLE_NAMES) {
       const table = db.table(name);
       await table.clear();

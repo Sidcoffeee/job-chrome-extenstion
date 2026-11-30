@@ -7,13 +7,15 @@ import type { CapturedResponse, FormAnswerResponse, ToBackground, ToOffscreen } 
 import { createProvider } from '../llm/providers';
 import { PoliteFetcher } from '../sources/http';
 import { ingestCaptured } from '../sources/posts';
+import { researchCompany } from '../research/run';
 import { runDiscovery } from '../sources/runner';
 import type { GoogleSearchResult } from '../sources/types';
 
 let current: Promise<void> | null = null;
+const researching = new Set<string>();
 
-async function googleSearch(q: string): Promise<GoogleSearchResult> {
-  const r = (await chrome.runtime.sendMessage({ type: 'google-search', q } satisfies ToBackground)) as GoogleSearchResult & { error?: string };
+async function googleSearch(q: string, recent = true): Promise<GoogleSearchResult> {
+  const r = (await chrome.runtime.sendMessage({ type: 'google-search', q, recent } satisfies ToBackground)) as GoogleSearchResult & { error?: string };
   if (r?.error) throw new Error(r.error);
   return r;
 }
@@ -44,6 +46,23 @@ chrome.runtime.onMessage.addListener((msg: ToOffscreen, sender, sendResponse) =>
       }
     })();
     return true;
+  }
+
+  if (msg.type === 'research-company') {
+    // One research at a time per company; the record in IndexedDB carries progress and the result.
+    if (researching.has(msg.name.toLowerCase())) return false;
+    researching.add(msg.name.toLowerCase());
+    void (async () => {
+      try {
+        const [settings, profile] = await Promise.all([getSettings(db), db.profile.get('me')]);
+        await researchCompany(msg.name, { db, search: (q) => googleSearch(q, false), llm: createProvider(settings.llm), profile: profile?.data ?? null });
+      } catch (e) {
+        console.error('research failed', e);
+      } finally {
+        researching.delete(msg.name.toLowerCase());
+      }
+    })();
+    return false;
   }
 
   if (msg.type === 'answer-form') {

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { CompanyResearch } from '../research/types';
 import type { Answer, Job, JobEvent, ProfileRecord, Run, SeenPost, SettingRecord, StoredFile } from './types';
 
 export class JobHunterDB extends Dexie {
@@ -10,6 +11,7 @@ export class JobHunterDB extends Dexie {
   files!: EntityTable<StoredFile, 'id'>;
   settings!: EntityTable<SettingRecord, 'key'>;
   seen!: EntityTable<SeenPost, 'key'>;
+  research!: EntityTable<CompanyResearch, 'id'>;
 
   constructor(name = 'jobhunter') {
     super(name);
@@ -24,10 +26,11 @@ export class JobHunterDB extends Dexie {
       settings: 'key',
     });
     this.version(2).stores({ seen: '&key, ts, verdict' });
+    this.version(3).stores({ research: '++id, &key, name, updatedAt, status' });
   }
 }
 
-export const TABLE_NAMES = ['jobs', 'events', 'answers', 'runs', 'profile', 'files', 'settings', 'seen'] as const;
+export const TABLE_NAMES = ['jobs', 'events', 'answers', 'runs', 'profile', 'files', 'settings', 'seen', 'research'] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
 export const db = new JobHunterDB();

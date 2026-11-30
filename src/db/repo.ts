@@ -99,8 +99,8 @@ export async function finishRun(db: JobHunterDB, id: number, sources: Run['sourc
 }
 
 export async function clearAll(db: JobHunterDB) {
-  await db.transaction('rw', [db.jobs, db.events, db.answers, db.runs, db.profile, db.files, db.settings, db.seen], async () => {
-    await Promise.all([db.jobs.clear(), db.events.clear(), db.answers.clear(), db.runs.clear(), db.profile.clear(), db.files.clear(), db.settings.clear(), db.seen.clear()]);
+  await db.transaction('rw', [db.jobs, db.events, db.answers, db.runs, db.profile, db.files, db.settings, db.seen, db.research], async () => {
+    await Promise.all([db.jobs.clear(), db.events.clear(), db.answers.clear(), db.runs.clear(), db.profile.clear(), db.files.clear(), db.settings.clear(), db.seen.clear(), db.research.clear()]);
   });
 }
 

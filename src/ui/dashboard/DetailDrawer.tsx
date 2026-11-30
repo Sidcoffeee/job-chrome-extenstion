@@ -32,7 +32,7 @@ function describeEvent(e: JobEvent): string {
   }
 }
 
-export function DetailDrawer({ jobId, onClose }: { jobId: number; onClose: () => void }) {
+export function DetailDrawer({ jobId, onClose, onResearch }: { jobId: number; onClose: () => void; onResearch?: (company: string) => void }) {
   const job = useLiveQuery(() => db.jobs.get(jobId), [jobId]);
   const events = useLiveQuery(() => db.events.where('[jobId+ts]').between([jobId, -Infinity], [jobId, Infinity]).reverse().toArray(), [jobId]);
   const [note, setNote] = useState('');
@@ -98,6 +98,11 @@ export function DetailDrawer({ jobId, onClose }: { jobId: number; onClose: () =>
             </div>
 
             <div className="mb-5 flex flex-wrap items-center gap-2">
+              {onResearch && job.company && (
+                <Button onClick={() => onResearch(job.company)} title="Size, industry, products, people, recruiter emails, Glassdoor and AmbitionBox ratings, your fit">
+                  Research company
+                </Button>
+              )}
               {(job.applyUrl || job.canonicalUrl) && (
                 <Button variant="primary" onClick={() => void openJobPage(jobId, (job.applyUrl ?? job.canonicalUrl)!)} title="Opens it in a new tab and logs 'opened'. Filling the form in that tab is tracked on this job, and short links (lnkd.in) are resolved to the real form.">
                   Open apply page

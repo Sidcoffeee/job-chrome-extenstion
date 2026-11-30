@@ -24,11 +24,11 @@ function waitForComplete(tabId: number, timeoutMs: number): Promise<void> {
   });
 }
 
-export async function runGoogleQuery(q: string): Promise<GoogleSearchResult> {
+export async function runGoogleQuery(q: string, recent = true): Promise<GoogleSearchResult> {
   const wait = lastQueryAt + GOOGLE_GAP_MS + Math.random() * 4000 - Date.now();
   if (wait > 0) await sleep(wait);
   lastQueryAt = Date.now();
-  const tab = await chrome.tabs.create({ url: buildGoogleUrl(q), active: false });
+  const tab = await chrome.tabs.create({ url: buildGoogleUrl(q, recent), active: false });
   const tabId = tab.id!;
   try {
     await waitForComplete(tabId, 25_000);

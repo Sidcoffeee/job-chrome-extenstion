@@ -14,13 +14,16 @@ import { FilterBar } from './FilterBar';
 import { JobsTable } from './JobsTable';
 import { RunsView } from './RunsView';
 import { AnswersView } from './AnswersView';
+import { CompaniesView } from './CompaniesView';
 
-type Tab = 'jobs' | 'runs' | 'answers';
-const TABS: Tab[] = ['jobs', 'runs', 'answers'];
+type Tab = 'jobs' | 'companies' | 'runs' | 'answers';
+const TABS: Tab[] = ['jobs', 'companies', 'runs', 'answers'];
 
 export function App() {
   const [tab, setTab] = useState<Tab>(() => (TABS.find((t) => location.hash === `#${t}`) ?? 'jobs'));
   const answerCount = useLiveQuery(() => db.answers.count(), []);
+  const companyCount = useLiveQuery(() => db.research.count(), []);
+  const [researchTarget, setResearchTarget] = useState<string | null>(null);
   // Filters persist between visits (this page only; not part of backups).
   const [filters, setFilters] = useState<JobFilters>(() => {
     try {
@@ -95,7 +98,7 @@ export function App() {
                     tab === t ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
                   )}
                 >
-                  {t === 'jobs' ? `Jobs${jobs ? ` (${jobs.length})` : ''}` : t === 'runs' ? 'Runs' : `Answers${answerCount ? ` (${answerCount})` : ''}`}
+                  {t === 'jobs' ? `Jobs${jobs ? ` (${jobs.length})` : ''}` : t === 'companies' ? `Companies${companyCount ? ` (${companyCount})` : ''}` : t === 'runs' ? 'Runs' : `Answers${answerCount ? ` (${answerCount})` : ''}`}
                 </button>
               </li>
             ))}
@@ -170,6 +173,10 @@ export function App() {
             <JobsTable jobs={visible} sort={sort} onSort={setSort} selected={selected} onSelect={setSelected} onOpen={setOpenId} />
           )}
         </main>
+      ) : tab === 'companies' ? (
+        <main id="panel-companies" role="tabpanel" aria-label="Company research">
+          <CompaniesView target={researchTarget} onTargetHandled={() => setResearchTarget(null)} />
+        </main>
       ) : tab === 'runs' ? (
         <main id="panel-runs" role="tabpanel" aria-label="Runs">
           <RunsView />
@@ -180,7 +187,17 @@ export function App() {
         </main>
       )}
 
-      {openId != null && <DetailDrawer jobId={openId} onClose={closeDrawer} />}
+      {openId != null && (
+        <DetailDrawer
+          jobId={openId}
+          onClose={closeDrawer}
+          onResearch={(company) => {
+            setOpenId(null);
+            setResearchTarget(company);
+            setTab('companies');
+          }}
+        />
+      )}
     </div>
   );
 }

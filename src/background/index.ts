@@ -58,8 +58,17 @@ chrome.runtime.onMessage.addListener((msg: ToBackground & { target?: string }, s
   if (msg.type === 'google-search') {
     // Only from our offscreen runner.
     if (sender.url !== chrome.runtime.getURL(OFFSCREEN_URL)) return false;
-    runGoogleQuery(msg.q).then(sendResponse, (e: unknown) => sendResponse({ blocked: null, results: [], error: String(e) }));
+    runGoogleQuery(msg.q, msg.recent ?? true).then(sendResponse, (e: unknown) => sendResponse({ blocked: null, results: [], error: String(e) }));
     return true;
+  }
+  if (msg.type === 'research-company') {
+    // Only from our own pages (dashboard). Runs in the offscreen document; progress is written to IndexedDB.
+    if (!sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
+    ensureOffscreen()
+      .then(() => chrome.runtime.sendMessage({ target: 'offscreen', type: 'research-company', name: msg.name } satisfies ToOffscreen))
+      .catch(() => undefined);
+    sendResponse({ ok: true });
+    return false;
   }
   if (msg.type === 'fill-tab') {
     // Only from our popup.
