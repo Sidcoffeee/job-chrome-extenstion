@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name as it should appear on forms"
+    },
+    "phone": {
+      "type": "string",
+      "pattern": "^\\+?[0-9 ()-]{7,20}$",
+      "description": "Phone with country code"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Current city, e.g. \"Bengaluru\""
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "default": "India",
+          "type": "string"
+        }
+      },
+      "required": [
+        "city"
+      ]
+    },
+    "currentCompany": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currentRole": {
+      "type": "string",
+      "minLength": 1
+    },
+    "yearsOfExperience": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50,
+      "description": "Total professional experience in years, e.g. 2.5"
+    },
+    "currentCtcLpa": {
+      "description": "Current CTC in lakhs per annum. null = leave blank on forms",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expectedCtcLpa": {
+      "description": "Expected CTC in lakhs per annum. null = leave blank on forms",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "noticePeriodDays": {
+      "description": "Notice period in days. null = leave blank on forms",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gender": {
+      "description": "Exactly as you want it filled. null = leave blank on forms",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linkedinUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "portfolioUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "sectors": {
+      "default": [],
+      "description": "Sectors you have worked in, e.g. \"Fintech\", \"B2B SaaS\"",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skills": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Skill or tool, e.g. \"SQL\", \"Figma\", \"A/B testing\""
+          },
+          "years": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Years of hands-on use; answers \"years of experience with X\" questions"
+          }
+        },
+        "required": [
+          "name",
+          "years"
+        ]
+      }
+    },
+    "achievements": {
+      "minItems": 3,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short name, e.g. \"UPI autopay checkout revamp\""
+          },
+          "context": {
+            "description": "Situation / problem",
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What you did"
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Outcome"
+          },
+          "metrics": {
+            "default": [],
+            "description": "Quantified results, e.g. \"+18% conversion\"",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "default": [],
+            "description": "Themes used to pick a story, e.g. \"ai\", \"growth\", \"ownership\"",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "action",
+          "result"
+        ]
+      }
+    },
+    "education": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "degree": {
+            "type": "string",
+            "minLength": 1
+          },
+          "institution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          }
+        },
+        "required": [
+          "degree",
+          "institution"
+        ]
+      }
+    },
+    "relocation": {
+      "default": {
+        "preferredCities": []
+      },
+      "type": "object",
+      "properties": {
+        "willingToRelocate": {
+          "description": "null = leave blank on forms",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "preferredCities": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hybridOk": {
+          "description": "Okay with hybrid work. null = leave blank",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "remoteOk": {
+          "description": "Okay with remote work. null = leave blank",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "name",
+    "phone",
+    "email",
+    "location",
+    "currentCompany",
+    "currentRole",
+    "yearsOfExperience",
+    "achievements"
+  ],
+  "description": "JobHunter profile. The only facts the extension (and its local LLM) may use about you.",
+  "$id": "jobhunter/profile.schema.json",
+  "title": "JobHunter profile"
+}
