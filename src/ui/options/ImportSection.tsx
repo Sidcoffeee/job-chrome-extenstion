@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { db } from '../../db/schema';
 import { getSettings, saveFile, saveProfile, saveSettings } from '../../db/repo';
 import type { FileId } from '../../db/types';
 import { parseJsonText, validateProfile } from '../../profile/validate';
 import { validateCompanies, validateEmailTemplate, validateQueries, validateResume, validateStyleNotes } from '../../lib/userData';
-import { Button, Card, fmtDateTime, Messages } from '../components/ui';
+import { Button, Card, fmtDateTime, inputCls, Messages } from '../components/ui';
+import { ProfileFormSection } from './ProfileFormSection';
 
 type Outcome = { ok?: string; errors?: string[]; warnings?: string[] };
 
@@ -78,6 +79,41 @@ async function importText(id: FileId, f: File, validate: (t: string) => { ok: tr
   return { ok: `Imported ${f.name}.`, warnings: v.warnings };
 }
 
+/** Paste box for a text template (email template, cover-letter style), saved like an imported .md file. */
+function TextPaste({ id, label, help, placeholder, validate, stored }: { id: FileId; label: string; help: string; placeholder: string; validate: (t: string) => { ok: true; warnings: string[] } | { ok: false; errors: string[] }; stored?: string }) {
+  const [text, setText] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const [out, setOut] = useState<Outcome>({});
+  useEffect(() => {
+    if (loaded || stored === undefined) return;
+    setText(stored);
+    setLoaded(true);
+  }, [stored, loaded]);
+  const inputId = `paste-${id}`;
+  return (
+    <div className="py-3">
+      <label htmlFor={inputId} className="block font-medium">
+        {label}
+      </label>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{help}</p>
+      <textarea id={inputId} rows={7} className={`${inputCls} mt-1 w-full`} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+      <Button
+        variant="primary"
+        className="mt-1"
+        onClick={async () => {
+          const v = validate(text);
+          if (!v.ok) return setOut({ errors: v.errors });
+          await saveFile(db, { id, name: `${id === 'emailTemplate' ? 'email-template' : 'cover-letter-style'}.md`, mimeType: 'text/markdown', size: new Blob([text]).size, text });
+          setOut({ ok: `${label} saved.`, warnings: v.warnings });
+        }}
+      >
+        Save
+      </Button>
+      <Messages {...out} />
+    </div>
+  );
+}
+
 export function ImportSection() {
   const profile = useLiveQuery(() => db.profile.get('me'));
   const files = useLiveQuery(() => db.files.toArray(), []);
@@ -86,26 +122,19 @@ export function ImportSection() {
     const f = files?.find((x) => x.id === id);
     return f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB · ${fmtDateTime(f.importedAt)}` : undefined;
   };
+  const storedText = (id: FileId) => (files === undefined ? undefined : (files.find((x) => x.id === id)?.text ?? ''));
 
   return (
-    <Card id="import" title="Import your data">
-      <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">
-        Files are read once and stored in this browser's IndexedDB. Nothing is uploaded anywhere. Re-import a file any time to replace it.
+    <Card id="import" title="Your data">
+      <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
+        Everything here is stored in this browser only. Nothing is uploaded anywhere.
+        {profile && <span className="text-emerald-700 dark:text-emerald-400"> Profile saved {fmtDateTime(profile.importedAt)}.</span>}
       </p>
-      <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-        <ImportRow
-          label="Profile"
-          fileName="profile.json"
-          accept="application/json,.json"
-          help="Your facts. Schema: docs/profile.schema.json. Blank sensitive fields stay blank on forms."
-          status={profile ? `${profile.data.name} · ${fmtDateTime(profile.importedAt)}` : undefined}
-          onFile={async (f) => {
-            const v = await importJson(f, validateProfile);
-            if (!v.ok) return { errors: v.errors };
-            await saveProfile(db, v.value);
-            return { ok: `Profile for ${v.value.name} imported.`, warnings: v.warnings };
-          }}
-        />
+
+      <h3 className="mb-2 text-sm font-semibold">Profile</h3>
+      <ProfileFormSection stored={profile === undefined ? undefined : (profile ?? null)} />
+
+      <ul className="mt-4 divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
         <ImportRow
           label="Resume"
           fileName="resume.pdf"
@@ -118,6 +147,45 @@ export function ImportSection() {
             if (!v.ok) return { errors: v.errors };
             await saveFile(db, { id: 'resume', name: f.name, mimeType: 'application/pdf', size: f.size, data: bytes });
             return { ok: `Imported ${f.name}.` };
+          }}
+        />
+      </ul>
+      {files?.some((f) => f.id === 'resume') && <ResumePreviewButton />}
+
+      <div className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        <TextPaste
+          id="emailTemplate"
+          label="Recruiter email template"
+          help="Paste your email. Placeholders: {{company}} {{role}} {{recruiter_name}} {{location}} {{why_fit}} {{my_name}}"
+          placeholder={'Hi {{recruiter_name}},\n\nI saw the {{role}} opening at {{company}}. {{why_fit}}\n\nResume attached.\n\nThanks,\n{{my_name}}'}
+          validate={validateEmailTemplate}
+          stored={storedText('emailTemplate')}
+        />
+        <TextPaste
+          id="coverLetterStyle"
+          label="Cover-letter style notes"
+          help="How generated cover letters should sound: tone, length, structure, things to avoid."
+          placeholder={'150-200 words. Plain, direct, no clichés.\nOpen with one concrete result. End with one line on why this company.'}
+          validate={validateStyleNotes}
+          stored={storedText('coverLetterStyle')}
+        />
+      </div>
+
+      <details className="mt-3 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-800">
+        <summary className="cursor-pointer font-medium">Import from files (JSON / Markdown)</summary>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Only if you already have the files. Companies and queries can also be added one by one in their own sections below.</p>
+      <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+        <ImportRow
+          label="Profile"
+          fileName="profile.json"
+          accept="application/json,.json"
+          help="Your facts. Schema: docs/profile.schema.json. Blank sensitive fields stay blank on forms."
+          status={profile ? `${profile.data.name} · ${fmtDateTime(profile.importedAt)}` : undefined}
+          onFile={async (f) => {
+            const v = await importJson(f, validateProfile);
+            if (!v.ok) return { errors: v.errors };
+            await saveProfile(db, v.value);
+            return { ok: `Profile for ${v.value.name} imported. Reload this page to see it in the form above.`, warnings: v.warnings };
           }}
         />
         <ImportRow
@@ -163,7 +231,7 @@ export function ImportSection() {
           }}
         />
       </ul>
-      {files?.some((f) => f.id === 'resume') && <ResumePreviewButton />}
+      </details>
     </Card>
   );
 }

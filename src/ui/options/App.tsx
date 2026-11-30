@@ -14,7 +14,7 @@ import { FormSection } from './FormSection';
 import { QueriesSection } from './QueriesSection';
 
 const NAV = [
-  ['import', 'Import data'],
+  ['import', 'Your data'],
   ['criteria', 'Criteria'],
   ['sources', 'Schedule & sources'],
   ['companies', 'Companies'],
