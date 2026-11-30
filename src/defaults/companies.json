@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Atlan",
+    "ats": "ashby",
+    "slug": "atlan",
+    "enabled": true
+  },
+  {
+    "name": "Cars24",
+    "ats": "smartrecruiters",
+    "slug": "cars24",
+    "enabled": true
+  },
+  {
+    "name": "CRED",
+    "ats": "lever",
+    "slug": "cred",
+    "enabled": true
+  },
+  {
+    "name": "FamPay",
+    "ats": "lever",
+    "slug": "fampay",
+    "enabled": true
+  },
+  {
+    "name": "Freecharge",
+    "ats": "smartrecruiters",
+    "slug": "freecharge",
+    "enabled": true
+  },
+  {
+    "name": "Freshworks",
+    "ats": "smartrecruiters",
+    "slug": "freshworks",
+    "enabled": true
+  },
+  {
+    "name": "Groww",
+    "ats": "greenhouse",
+    "slug": "groww",
+    "enabled": true
+  },
+  {
+    "name": "Lendingkart",
+    "ats": "smartrecruiters",
+    "slug": "lendingkart",
+    "enabled": true
+  },
+  {
+    "name": "Meesho",
+    "ats": "lever",
+    "slug": "meesho",
+    "enabled": true
+  },
+  {
+    "name": "Paytm",
+    "ats": "lever",
+    "slug": "paytm",
+    "enabled": true
+  },
+  {
+    "name": "Razorpay",
+    "ats": "greenhouse",
+    "slug": "razorpaysoftwareprivatelimited",
+    "enabled": true
+  },
+  {
+    "name": "Refyne",
+    "ats": "smartrecruiters",
+    "slug": "refyne",
+    "enabled": true
+  },
+  {
+    "name": "Swiggy",
+    "ats": "smartrecruiters",
+    "slug": "swiggy",
+    "enabled": true
+  },
+  {
+    "name": "Unacademy",
+    "ats": "smartrecruiters",
+    "slug": "unacademy",
+    "enabled": true
+  },
+  {
+    "name": "Upstox",
+    "ats": "smartrecruiters",
+    "slug": "upstox",
+    "enabled": true
+  },
+  {
+    "name": "Zeta",
+    "ats": "greenhouse",
+    "slug": "zetaglobal",
+    "enabled": true
+  },
+  {
+    "name": "Airwallex",
+    "ats": "ashby",
+    "slug": "airwallex",
+    "enabled": true
+  },
+  {
+    "name": "Bureau",
+    "ats": "ashby",
+    "slug": "bureau",
+    "enabled": true
+  },
+  {
+    "name": "Coinbase",
+    "ats": "greenhouse",
+    "slug": "coinbase",
+    "enabled": true
+  },
+  {
+    "name": "Druva",
+    "ats": "greenhouse",
+    "slug": "druva",
+    "enabled": true
+  },
+  {
+    "name": "HackerRank",
+    "ats": "greenhouse",
+    "slug": "hackerrank",
+    "enabled": true
+  },
+  {
+    "name": "Hevo Data",
+    "ats": "lever",
+    "slug": "hevodata",
+    "enabled": true
+  },
+  {
+    "name": "HighRadius",
+    "ats": "greenhouse",
+    "slug": "highradius",
+    "enabled": true
+  },
+  {
+    "name": "InMobi / Glance",
+    "ats": "greenhouse",
+    "slug": "inmobi",
+    "enabled": true
+  },
+  {
+    "name": "Ixigo",
+    "ats": "smartrecruiters",
+    "slug": "ixigo",
+    "enabled": true
+  },
+  {
+    "name": "Mindtickle",
+    "ats": "lever",
+    "slug": "mindtickle",
+    "enabled": true
+  },
+  {
+    "name": "NoBroker",
+    "ats": "smartrecruiters",
+    "slug": "nobroker",
+    "enabled": true
+  },
+  {
+    "name": "Observe.AI",
+    "ats": "greenhouse",
+    "slug": "observeai",
+    "enabled": true
+  },
+  {
+    "name": "Pocket FM",
+    "ats": "lever",
+    "slug": "pocketfm",
+    "enabled": true
+  },
+  {
+    "name": "Scaler",
+    "ats": "smartrecruiters",
+    "slug": "interviewbit",
+    "enabled": true
+  },
+  {
+    "name": "Stripe",
+    "ats": "greenhouse",
+    "slug": "stripe",
+    "enabled": true
+  },
+  {
+    "name": "Tide",
+    "ats": "greenhouse",
+    "slug": "tide",
+    "enabled": true
+  },
+  {
+    "name": "Whatfix",
+    "ats": "smartrecruiters",
+    "slug": "whatfix",
+    "enabled": true
+  },
+  {
+    "name": "Zenoti",
+    "ats": "greenhouse",
+    "slug": "zenoti",
+    "enabled": true
+  },
+  {
+    "name": "Agoda",
+    "ats": "greenhouse",
+    "slug": "agoda",
+    "enabled": true
+  },
+  {
+    "name": "Databricks",
+    "ats": "greenhouse",
+    "slug": "databricks",
+    "enabled": true
+  },
+  {
+    "name": "DevRev",
+    "ats": "greenhouse",
+    "slug": "devrev",
+    "enabled": true
+  },
+  {
+    "name": "Glean",
+    "ats": "greenhouse",
+    "slug": "gleanwork",
+    "enabled": true
+  },
+  {
+    "name": "Grab",
+    "ats": "smartrecruiters",
+    "slug": "grab",
+    "enabled": true
+  },
+  {
+    "name": "Nium",
+    "ats": "lever",
+    "slug": "nium",
+    "enabled": true
+  },
+  {
+    "name": "Okta",
+    "ats": "greenhouse",
+    "slug": "okta",
+    "enabled": true
+  },
+  {
+    "name": "Payoneer",
+    "ats": "greenhouse",
+    "slug": "payoneer",
+    "enabled": true
+  },
+  {
+    "name": "Rubrik",
+    "ats": "greenhouse",
+    "slug": "rubrik",
+    "enabled": true
+  },
+  {
+    "name": "Sarvam AI",
+    "ats": "ashby",
+    "slug": "sarvam",
+    "enabled": true
+  },
+  {
+    "name": "SpotDraft",
+    "ats": "ashby",
+    "slug": "spotdraft",
+    "enabled": true
+  },
+  {
+    "name": "Turtlemint",
+    "ats": "smartrecruiters",
+    "slug": "turtlemint",
+    "enabled": true
+  },
+  {
+    "name": "Twilio",
+    "ats": "greenhouse",
+    "slug": "twilio",
+    "enabled": true
+  },
+  {
+    "name": "Zscaler",
+    "ats": "greenhouse",
+    "slug": "zscaler",
+    "enabled": true
+  }
+]

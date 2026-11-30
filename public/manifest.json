@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "JobHunter",
+  "version": "0.6.0",
+  "description": "Local-only PM job discovery and application assistant. Nothing leaves your machine.",
+  "action": {
+    "default_title": "JobHunter",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "offscreen",
+    "scripting"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "optional_host_permissions": [
+    "https://boards-api.greenhouse.io/*",
+    "https://api.lever.co/*",
+    "https://api.ashbyhq.com/*",
+    "https://apply.workable.com/*",
+    "https://api.smartrecruiters.com/*",
+    "https://www.reddit.com/*",
+    "https://hn.algolia.com/*",
+    "https://remoteok.com/*",
+    "https://weworkremotely.com/*",
+    "https://himalayas.app/*",
+    "https://thefintechpm.my.canva.site/*",
+    "https://docs.google.com/*",
+    "https://www.google.com/*",
+    "https://www.linkedin.com/*",
+    "http://localhost:11434/*"
+  ],
+  "commands": {
+    "fill-form": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Fill the form on this page"
+    }
+  }
+}

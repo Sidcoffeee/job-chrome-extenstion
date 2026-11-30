@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Dark mode follows the system via prefers-color-scheme (Tailwind v4 default). */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
