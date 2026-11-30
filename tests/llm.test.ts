@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../src/lib/settings';
 import { NanoProvider, OllamaProvider } from '../src/llm/providers';
-import { extractJson, generateJson, LLMUnavailableError, type LLMProvider } from '../src/llm/types';
+import { cleanModelText, extractJson, generateJson, LLMUnavailableError, type LLMProvider } from '../src/llm/types';
+import { CoverLetterSchema, COVER_LETTER_JSON_SCHEMA } from '../src/llm/formPrompts';
 import { PostVerdictSchema, POST_VERDICT_JSON_SCHEMA, type PostVerdict } from '../src/llm/prompts';
 import { classifyPost } from '../src/parsers/classifyPost';
 import { post } from './postParser.test';
@@ -119,5 +120,17 @@ describe('providers', () => {
     const forbidden = new OllamaProvider('http://localhost:11434', 'm', (async () => new Response('', { status: 403 })) as typeof fetch);
     expect((await forbidden.available()).detail).toMatch(/OLLAMA_ORIGINS/);
     await expect(forbidden.generate('x')).rejects.toBeInstanceOf(LLMUnavailableError);
+  });
+});
+
+describe('cleanModelText (broken characters from local models)', () => {
+  it('repairs U+FFFD, mojibake and fancy punctuation in a generated cover letter', async () => {
+    const raw = JSON.stringify({ letter: 'I�m excited about the role � I led an end�to�end revamp. It’s “fast” — saved ₹12 lakh… Weâ€™re ready 🚀' });
+    const out = await generateJson(fakeLLM([raw]), 'p', CoverLetterSchema, COVER_LETTER_JSON_SCHEMA);
+    expect(out.value?.letter).toBe('I\'m excited about the role - I led an end-to-end revamp. It\'s "fast" - saved Rs 12 lakh... We\'re ready ');
+    expect(out.value?.letter).not.toMatch(/[�—“]/);
+  });
+  it('leaves plain text alone', () => {
+    expect(cleanModelText('{"a":"Plain text - with \\"quotes\\" and it\'s fine."}')).toBe('{"a":"Plain text - with \\"quotes\\" and it\'s fine."}');
   });
 });

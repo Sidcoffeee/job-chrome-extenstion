@@ -30,6 +30,48 @@ export class LLMUnavailableError extends Error {
   }
 }
 
+// Windows-1252 mojibake: UTF-8 bytes read as cp1252 ("â€™" for ’, "â€”" for —).
+const MOJIBAKE: [string, string][] = [
+  ['â€™', "'"],
+  ['â€˜', "'"],
+  ['â€œ', '\\"'],
+  ['â€\u009d', '\\"'],
+  ['â€�', '\\"'],
+  ['â€”', ' - '],
+  ['â€“', '-'],
+  ['â€¦', '...'],
+  ['â‚¹', 'Rs '],
+  ['Â ', ' '],
+];
+
+/**
+ * Raw model output (JSON text: double quotes come back escaped) → text that pastes cleanly anywhere. Local models under a JSON grammar sometimes split
+ * multi-byte characters (dashes, curly quotes, ₹, emoji) and return U+FFFD "�" in their place; some return
+ * cp1252 mojibake. Fancy punctuation becomes ASCII, a "�" inside a word becomes an apostrophe ("I�m" → "I'm"),
+ * one between words becomes " - ", and any other "�" is dropped.
+ */
+export function cleanModelText(s: string): string {
+  let t = s;
+  for (const [bad, good] of MOJIBAKE) t = t.split(bad).join(good);
+  t = t
+    .replace(/[‘’‚‛′]/g, "'")
+    .replace(/[“”„‟″]/g, '\\"') // inside JSON strings, so escaped
+    .replace(/\s*[—―]\s*/g, ' - ')
+    .replace(/[–‒‑‐]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/[   ]/g, ' ')
+    .replace(/₹\s?/g, 'Rs ');
+  t = t
+    .replace(/�+/g, '�')
+    .replace(/([A-Za-z])�(s|t|m|d|ll|re|ve)\b/g, "$1'$2") // I�m → I'm
+    .replace(/(\w) +� +(\w)/g, '$1 - $2') // word � word → word - word (was a dash)
+    .replace(/(\w)�(\w)/g, '$1-$2') // end�to�end → end-to-end
+    .replace(/�/g, '')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, '')
+    .replace(/ {2,}/g, ' ');
+  return t;
+}
+
 /** Pull a JSON object out of model output (tolerates code fences / leading prose). */
 export function extractJson(text: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)?.[1] ?? text;
@@ -54,7 +96,7 @@ export async function generateJson<T>(
   for (let attempt = 0; attempt < 2; attempt++) {
     let raw: string;
     try {
-      raw = await llm.generate(attempt === 0 ? prompt : `${prompt}\n\nReturn ONLY valid JSON matching the schema.`, { ...opts, schema: jsonSchema });
+      raw = cleanModelText(await llm.generate(attempt === 0 ? prompt : `${prompt}\n\nReturn ONLY valid JSON matching the schema.`, { ...opts, schema: jsonSchema }));
     } catch (e) {
       if (e instanceof LLMUnavailableError) throw e;
       lastErr = e instanceof Error ? e.message : String(e);

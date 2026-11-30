@@ -5,7 +5,7 @@ import type { Profile } from '../profile/schema';
 // when the profile does not answer the question, and ask for schema-constrained JSON.
 
 export const FORM_SYSTEM =
-  'You help one job seeker fill a job application. Use ONLY the facts in PROFILE, plus JOB for details about the job. If the profile does not contain the answer, return null. Never invent employers, numbers, dates, skills, tools, metrics or achievements. Write in the first person, plainly.';
+  'You help one job seeker fill a job application. Use ONLY the facts in PROFILE, plus JOB for details about the job. If the profile does not contain the answer, return null. Never invent employers, numbers, dates, skills, tools, metrics or achievements. Write in the first person, plainly. Use plain ASCII punctuation only: straight quotes (\' "), a hyphen (-) instead of dashes, "Rs" instead of the rupee sign, and no emoji.';
 
 /** Profile facts the model may use. Sensitive values (CTC, notice period, gender, relocation) and contact details are left out on purpose. */
 export function profileFacts(p: Profile): string {
