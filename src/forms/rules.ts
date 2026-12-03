@@ -29,7 +29,18 @@ type Raw = { v: string | number | boolean; note: string; unit?: 'days' | 'years'
 const OTHER_ENTITY =
   /\b(college|colleges|university|universities|institut\w*|school|company|companies|employer|organi[sz]ation|org|father|mother|parent|parents|spouse|husband|wife|guardian|nominee|referr\w*|referee|reference|manager|supervisor|recruiter|hr|project|team|product|startup|course|degree|program|programme|bank|branch|account|business|brand|app|website|event|campus|club|emergency|contact person|current role|designation)\b/;
 
-const GENERIC_EXPERIENCE = /^(work|working|professional|industry|total|overall|full ?time|corporate|post qualification|job)$/;
+const GENERIC_EXPERIENCE = /^(work|working|professional|industry|total|overall|full ?time|corporate|post qualification|job|relevant|total work|overall work|total professional|relevant work)$/;
+
+// Company / role questions, in any of the usual wordings.
+const ORG = /\b(company|employer|organi[sz]ation|org|firm|workplace|organi[sz]ation name)\b/;
+const WHEN = /\b(current|currently|present|presently|latest|last|previous|previously|most recent|recent|past|former|existing|prior)\b/;
+const NOT_MINE_ORG = /\b(why|describe|tell|explain|our|this|join|joining|apply|applying|hiring|about us|interested|want|refer\w*|dream|next|target|ideal|prefer\w*)\b/;
+const ROLE = /\b(role|title|designation|position|job title|job profile|profile title)\b/;
+// Questions about something OF the company or role ("reason for leaving previous company", "manager at current
+// company", "current role responsibilities") are not asking for its name.
+const ORG_ATTR =
+  /\b(reason|leav\w*|left|quit|manager|reporting|supervisor|boss|address|location|city|size|website|url|link|day|date|dates|duration|tenure|how long|since|from|until|start\w*|end\w*|joined|joining|relieving|responsibilit\w*|dut(y|ies)|did you do|what did|achiev\w*|accomplish\w*|salary|ctc|compensation|notice|team|department|industry|domain|revenue|employees|headcount|contact|email|phone|number|id|code|reference|hr|experience at|years at|describe|description|learn\w*|like|dislike|enjoy)\b/;
+const WORK_WHERE = /\b(where|which (company|organi[sz]ation|firm))\b.*\b(work|working|employed|employment)\b|\b(company|organi[sz]ation|firm) (you are |you re )?(currently )?(work(ing)?|employed) (with|at|for|in)\b/;
 
 const splitName = (name: string) => {
   const parts = name.trim().split(/\s+/);
@@ -61,7 +72,9 @@ export function experienceSubject(l: string): string | undefined {
     /(?:years?|yrs) of (.+?) experience/.exec(l) ??
     /\b(?:used|using|worked (?:with|on|in)|work(?:ing)? with)\s+(.+?)\s+for\b/.exec(l);
   const subj = m?.[1]?.replace(/\b(currently|so far|overall|total)\b/g, '').trim();
-  return subj || undefined;
+  // "experience in years" names a unit, not a skill.
+  if (!subj || /^(years?|yrs|months?|number of years|no of years|terms of years)$/.test(subj)) return undefined;
+  return subj;
 }
 
 function yearsFor(profile: Profile, l: string): Raw {
@@ -133,7 +146,9 @@ function rawAnswer(field: FieldDescriptor, profile: Profile): Raw | 'coverLetter
   if (/\bcover(ing)? letter\b/.test(l)) return 'coverLetter';
 
   if (/\b(e ?mail|email address)\b/.test(l) && !/\b(alternate|secondary|referr|manager)\b/.test(l)) return { v: p.email, note: 'Email (profile)' };
-  if (/\b(phone|mobile|contact number|whatsapp|cell)\b/.test(l) && !/\b(alternate|code)\b/.test(l)) return { v: p.phone, note: 'Phone (profile)' };
+  // "Country code" alone is its own field; "phone number with country code" is the phone.
+  if (/\b(phone|mobile|contact number|whatsapp|cell)\b/.test(l) && !/\balternate\b/.test(l) && !(/\bcode\b/.test(l) && !/\b(number|no)\b/.test(l))) return { v: p.phone, note: 'Phone (profile)' };
+  if (/^(what is |what s )?your (full )?name$/.test(l) || /^(may we|can we) (know|have) your name$/.test(l)) return { v: p.name, note: 'Name (profile)' };
   // Your name only when the label is about you, never "college name", "father's name", "referrer name"…
   const isMyName = !OTHER_ENTITY.test(l);
   if (isMyName && /\b(first name|given name|forename)\b/.test(l)) return { v: first, note: 'First name (profile)' };
@@ -143,7 +158,7 @@ function rawAnswer(field: FieldDescriptor, profile: Profile): Raw | 'coverLetter
     return { v: p.name, note: 'Name (profile)' };
   if (/\bname\b/.test(l) && !isMyName && !/\b(college|university|institut\w*|school|company|employer|organi[sz]ation)\b/.test(l)) return { blank: 'Not your name, and not in your profile' };
   if (/linked ?in/.test(l)) return p.linkedinUrl ? { v: p.linkedinUrl, note: 'LinkedIn URL (profile)' } : { blank: 'No LinkedIn URL in your profile' };
-  if (/\b(portfolio|personal (website|site)|website|blog)\b/.test(l)) return p.portfolioUrl ? { v: p.portfolioUrl, note: 'Portfolio URL (profile)' } : { blank: 'No portfolio URL in your profile' };
+  if (/\b(portfolio|personal (website|site)|website|blog)\b/.test(l) && !ORG.test(l)) return p.portfolioUrl ? { v: p.portfolioUrl, note: 'Portfolio URL (profile)' } : { blank: 'No portfolio URL in your profile' };
   if (/\b(github|twitter|x com)\b/.test(l)) return { blank: 'Not in your profile' };
 
   // Sensitive fields (profile value or blank).
@@ -164,12 +179,23 @@ function rawAnswer(field: FieldDescriptor, profile: Profile): Raw | 'coverLetter
   const atLeast = yearsAtLeast(p, l, field.label);
   if (atLeast) return atLeast;
 
-  if (/\b(current|present|latest|most recent)\b.*\b(company|employer|organi[sz]ation|org)\b|^(company|company name|employer|organi[sz]ation|org)$/.test(l))
-    return { v: p.currentCompany, note: 'Current company (profile)' };
-  if (/\b(current|present|latest)\b.*\b(role|title|designation|position)\b|^(designation|job title|current title|title)$/.test(l)) return { v: p.currentRole, note: 'Current role (profile)' };
-  if (/\b(years?|yrs)\b.*\bexperience\b|\bexperience\b.*\b(years?|yrs)\b|^(total |overall |work )?experience$/.test(l) && !/\b(describe|tell|explain|share)\b/.test(l)) return yearsFor(p, l);
+  const pastOnly = /\b(previous|previously|last|past|former|prior)\b/.test(l) && !/\b(current|currently|present|most recent|latest)\b/.test(l);
+  // Role before company: "your role at your current company" asks for the role.
+  if (ROLE.test(l) && !ORG_ATTR.test(l) && (WHEN.test(l) || /\byour\b/.test(l) || /^(designation|job title|title|role|position)$/.test(l)) && !NOT_MINE_ORG.test(l) && !/\b(applying|apply)\b/.test(l))
+    return { v: p.currentRole, note: pastOnly ? 'Your current / most recent role (profile); change it if they mean an earlier job' : 'Current role (profile)' };
+  if (((ORG.test(l) && (WHEN.test(l) || /\b(your|name of)\b/.test(l) || /^(company|company name|employer|employer name|organi[sz]ation|organi[sz]ation name|org|firm)$/.test(l))) || WORK_WHERE.test(l)) && !NOT_MINE_ORG.test(l) && !ORG_ATTR.test(l))
+    return { v: p.currentCompany, note: pastOnly ? 'Your current / most recent company (profile); change it if they mean an earlier employer' : 'Current company (profile)' };
+  if (
+    (/\b(years?|yrs)\b.*\bexperience\b|\bexperience\b.*\b(years?|yrs)\b|^(total |overall |work |relevant )?experience$|\b(total|overall|professional|work|relevant) (work )?experience\b/.test(l) || /\bhow (much|long) .*experience\b/.test(l)) &&
+    !/\b(describe|tell|explain|share|example|walk)\b/.test(l)
+  )
+    return yearsFor(p, l);
 
-  if (/\b(current (city|location)|city of residence|current residence|where are you (currently )?(based|located)|location city)\b|^(city|location|current location|city town)$/.test(l))
+  if (
+    (/\b(current (city|location)|city of residence|current residence|where are you (currently )?(based|located)|location city|where do you (currently )?(live|stay|reside))\b|^(city|location|current location|city town)$/.test(l) ||
+      (/\bcity\b/.test(l) && !/\b(preferred|prefer|relocat\w*|birth|born|home ?town|native|permanent|willing|cities|job|office|work|interview|other)\b/.test(l))) &&
+    !/\bwhy\b/.test(l)
+  )
     return { v: p.location.city, note: 'City (profile)' };
   if (/^(state|state province|province|state of residence)$/.test(l)) return p.location.state ? { v: p.location.state, note: 'State (profile)' } : { blank: 'State is not in your profile' };
   if (/^(country|country of residence|current country)$/.test(l)) return { v: p.location.country, note: 'Country (profile)' };
@@ -177,7 +203,10 @@ function rawAnswer(field: FieldDescriptor, profile: Profile): Raw | 'coverLetter
   const edu = p.education[0];
   if (/\b(highest )?(degree|qualification|education)\b/.test(l) && !/\b(year|university|college|institut|school|describe)\b/.test(l))
     return edu ? { v: edu.degree, note: 'Degree (profile)' } : { blank: 'No education in your profile' };
-  if (/\b(university|college|institut\w*|school)\b/.test(l) && !/\b(year|degree)\b/.test(l)) return edu ? { v: edu.institution, note: 'Institution (profile)' } : { blank: 'No education in your profile' };
+  if (/\b(graduation year|year of (graduation|passing)|passing year|batch|graduat\w* in|when did you (graduate|complete|finish)|pass ?out|passed out|passing out|year of completion|completion year)\b/.test(l))
+    return edu?.year ? { v: String(edu.year), note: 'Graduation year (profile)' } : { blank: 'Graduation year is not in your profile' };
+  if ((/\b(university|college|institut\w*|school|alma mater)\b/.test(l) || /\bwhere did you (study|graduate)\b/.test(l)) && !/\b(year|degree)\b/.test(l))
+    return edu ? { v: edu.institution, note: 'Institution (profile)' } : { blank: 'No education in your profile' };
   if (/\b(graduation year|year of (graduation|passing)|passing year|batch|graduat\w* in)\b/.test(l))
     return edu?.year ? { v: String(edu.year), note: 'Graduation year (profile)' } : { blank: 'Graduation year is not in your profile' };
 
